@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Apurv Bajpai — DevOps & Cloud Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --surface: #111a15;
+    --card: #141f18;
+    --green: #00e87a;
+    --green-dim: #00e87a33;
+    --green-mid: #00e87a88;
+    --white: #f0f5f2;
+    --muted: #6b8a76;
+    --border: #1e3028;
+    --accent2: #00bfff;
+    --accent2-dim: #00bfff22;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--green);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--green-mid);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.25s ease;
+  }
+
+  /* Grid noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0,232,122,0.015) 40px, rgba(0,232,122,0.015) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,232,122,0.015) 40px, rgba(0,232,122,0.015) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 60px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,15,13,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    color: var(--green);
+    letter-spacing: -0.02em;
+  }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 60px 80px;
+    position: relative; z-index: 1;
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.3s forwards;
+  }
+  .hero-tag::before { content: '// '; }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .hero-name span { color: var(--green); }
+
+  .hero-subtitle {
+    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+    color: var(--muted);
+    margin-top: 24px;
+    max-width: 560px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.75s forwards;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; margin-top: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s 1s forwards;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 14px 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.25s;
+    cursor: none;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: var(--bg);
+    font-weight: 500;
+    border: 1px solid var(--green);
+  }
+  .btn-primary:hover { background: transparent; color: var(--green); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+
+  .hero-stats {
+    position: absolute; right: 60px; bottom: 80px;
+    display: flex; flex-direction: column; gap: 24px; align-items: flex-end;
+    opacity: 0;
+    animation: fadeUp 0.7s 1.2s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--green);
+  }
+  .stat-label { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+
+  /* SECTION BASE */
+  section { position: relative; z-index: 1; }
+  .section-inner { max-width: 1200px; margin: 0 auto; padding: 100px 60px; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-label::before { content: '[ '; }
+  .section-label::after { content: ' ]'; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 60px;
+    color: var(--white);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 60px;
+  }
+
+  /* EXPERIENCE */
+  .exp-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    padding: 48px 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+  }
+  .exp-item.visible { opacity: 1; transform: translateY(0); }
+  .exp-meta {}
+  .exp-date { font-size: 0.7rem; color: var(--green); letter-spacing: 0.1em; margin-bottom: 8px; }
+  .exp-company {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--muted);
+  }
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--white); margin-bottom: 20px;
+  }
+  .exp-points { list-style: none; }
+  .exp-points li {
+    font-size: 0.8rem; line-height: 1.8;
+    color: var(--muted);
+    padding-left: 20px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .exp-points li::before {
+    content: '▶';
+    position: absolute; left: 0;
+    color: var(--green);
+    font-size: 0.5rem;
+    top: 6px;
+  }
+  .highlight { color: var(--green); font-weight: 500; }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+  }
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    transition: all 0.3s;
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+  .skill-card.visible { opacity: 1; transform: translateY(0); }
+  .skill-card:hover {
+    background: var(--surface);
+    border-color: var(--green-mid);
+    transform: translateY(-4px) !important;
+  }
+  .skill-icon {
+    font-size: 1.5rem; margin-bottom: 16px;
+    display: inline-block;
+  }
+  .skill-cat {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 0.65rem;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--green); color: var(--green); }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2px;
+  }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0; transform: translateY(30px);
+    transition: all 0.6s ease;
+  }
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-card:hover {
+    background: var(--surface);
+    border-color: var(--green-dim);
+    transform: translateY(-6px) !important;
+  }
+  .project-num {
+    font-size: 0.6rem; color: var(--green);
+    letter-spacing: 0.15em; margin-bottom: 20px;
+  }
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--white); margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .project-desc {
+    font-size: 0.78rem; line-height: 1.8;
+    color: var(--muted); margin-bottom: 24px;
+  }
+  .project-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack-tag {
+    font-size: 0.62rem;
+    padding: 3px 8px;
+    background: var(--green-dim);
+    color: var(--green);
+    border-radius: 1px;
+    letter-spacing: 0.05em;
+  }
+  .github-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 2px;
+    transition: all 0.25s;
+  }
+  .github-btn:hover {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+
+  /* CERTS */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2px;
+  }
+  .cert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px 36px;
+    display: flex; align-items: center; gap: 24px;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.5s ease;
+  }
+  .cert-card.visible { opacity: 1; transform: translateX(0); }
+  .cert-card:hover { border-color: var(--green-mid); background: var(--surface); }
+  .cert-icon {
+    width: 48px; height: 48px;
+    background: var(--green-dim);
+    border: 1px solid var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    border-radius: 2px;
+  }
+  .cert-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .cert-issuer { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.05em; }
+  .cert-date { font-size: 0.65rem; color: var(--green); margin-top: 6px; }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .contact-big {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--white);
+  }
+  .contact-big span { color: var(--green); }
+  .contact-links { display: flex; flex-direction: column; gap: 20px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 16px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    transition: all 0.25s;
+  }
+  .contact-link:hover { color: var(--green); padding-left: 8px; }
+  .contact-link-label { font-size: 0.6rem; color: var(--green); letter-spacing: 0.15em; display: block; margin-bottom: 2px; text-transform: uppercase; }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .footer-copy { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; }
+  .footer-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.65rem; color: var(--green); letter-spacing: 0.1em;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--green-mid); }
+
+  /* Terminal blink */
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px 60px; }
+    .hero-stats { display: none; }
+    .section-inner { padding: 60px 24px; }
+    .divider { margin: 0 24px; }
+    .exp-item { grid-template-columns: 1fr; gap: 12px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    footer { padding: 24px; flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AB.dev</div>
+  <div class="nav-links">
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#certifications">Certs</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-tag">Associate Software Engineer — DevOps & Cloud</div>
+  <h1 class="hero-name">Apurv<br><span>Bajpai</span><span class="blink">_</span></h1>
+  <p class="hero-subtitle">
+    Building scalable cloud infrastructure and automating the future — one pipeline at a time.
+    Jenkins · Kubernetes · Terraform · AWS · GitOps.
+  </p>
+  <div class="hero-cta">
+    <a href="mailto:apurvbjp@gmail.com" class="btn btn-primary">Get In Touch</a>
+    <a href="#projects" class="btn btn-ghost">View Projects</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">40%</div>
+      <div class="stat-label">Deployment effort reduction</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">99.9%</div>
+      <div class="stat-label">Uptime maintained</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10+</div>
+      <div class="stat-label">Microservices containerized</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-label">Experience</div>
+    <h2 class="section-title">Where I've<br>shipped things.</h2>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-date">Jun 2025 — Present</div>
+        <div class="exp-company">Octascale Technologies</div>
+      </div>
+      <div>
+        <div class="exp-role">Associate Software Engineer</div>
+        <ul class="exp-points">
+          <li>Containerized <span class="highlight">10+ backend microservices</span> using Docker & Docker Compose — reduced environment-related bugs by <span class="highlight">~30%</span>.</li>
+          <li>Built end-to-end CI/CD pipelines in Jenkins with GitHub webhooks — slashed release cycle from <span class="highlight">2 hrs → 45 min</span> and cut manual effort by 40%.</li>
+          <li>Deployed Kubernetes (EKS) orchestration — maintained <span class="highlight">99.9% uptime</span> across high-availability backend services.</li>
+          <li>Authored Terraform IaC modules for AWS (EC2, VPC, IAM, EKS) — reduced manual cloud setup time by <span class="highlight">~60%</span>.</li>
+          <li>Automated DevOps workflows via Linux shell scripting — saved <span class="highlight">~5 hours/week</span> of manual ops work.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-date">Aug 2024 — Mar 2025</div>
+        <div class="exp-company">Arishna IoT Solutions</div>
+      </div>
+      <div>
+        <div class="exp-role">Project Intern</div>
+        <ul class="exp-points">
+          <li>Built the Octopus AI Detection Model using Python, YOLOv8, and Roboflow — improved detection accuracy by <span class="highlight">15%</span> via hyperparameter tuning and transfer learning.</li>
+          <li>Documented REST API endpoints and ML pipeline workflows — reduced engineer onboarding time by <span class="highlight">~20%</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-label">Skills</div>
+    <h2 class="section-title">My tech<br>arsenal.</h2>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon">🐳</div>
+        <div class="skill-cat">DevOps & CI/CD</div>
+        <div class="skill-tags">
+          <span class="tag">Docker</span>
+          <span class="tag">Kubernetes</span>
+          <span class="tag">Jenkins</span>
+          <span class="tag">ArgoCD</span>
+          <span class="tag">GitOps</span>
+          <span class="tag">CI/CD</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">☁️</div>
+        <div class="skill-cat">Cloud & Infrastructure</div>
+        <div class="skill-tags">
+          <span class="tag">AWS EC2</span>
+          <span class="tag">EKS</span>
+          <span class="tag">S3</span>
+          <span class="tag">RDS</span>
+          <span class="tag">Fargate</span>
+          <span class="tag">VPC</span>
+          <span class="tag">IAM</span>
+          <span class="tag">Terraform</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">📊</div>
+        <div class="skill-cat">Observability</div>
+        <div class="skill-tags">
+          <span class="tag">Prometheus</span>
+          <span class="tag">Grafana</span>
+          <span class="tag">OpenTelemetry</span>
+          <span class="tag">Tempo</span>
+          <span class="tag">CloudWatch</span>
+          <span class="tag">OpenSearch</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">💻</div>
+        <div class="skill-cat">Languages</div>
+        <div class="skill-tags">
+          <span class="tag">Java</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">Python</span>
+          <span class="tag">Bash/Shell</span>
+          <span class="tag">HTML5</span>
+          <span class="tag">CSS3</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🛠️</div>
+        <div class="skill-cat">Frameworks & DB</div>
+        <div class="skill-tags">
+          <span class="tag">Node.js</span>
+          <span class="tag">Ruby on Rails</span>
+          <span class="tag">PostgreSQL</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-cat">AI / ML</div>
+        <div class="skill-tags">
+          <span class="tag">YOLOv8</span>
+          <span class="tag">Roboflow</span>
+          <span class="tag">Ollama</span>
+          <span class="tag">Transfer Learning</span>
+          <span class="tag">Agentic AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="section-label">Projects</div>
+    <h2 class="section-title">Things I've<br>built.</h2>
+
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-num">01 // GITOPS</div>
+        <div class="project-title">Feature Flag System</div>
+        <p class="project-desc">
+          Built a Node.js microservice with a GitOps workflow using ArgoCD, syncing feature flag deployments to a Kubernetes cluster for zero-downtime, auditable delivery. Integrated Prometheus + Grafana dashboards tracking 12+ custom metrics with sub-100ms p99 response times.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">Node.js</span>
+          <span class="stack-tag">ArgoCD</span>
+          <span class="stack-tag">Kubernetes</span>
+          <span class="stack-tag">Prometheus</span>
+          <span class="stack-tag">Grafana</span>
+          <span class="stack-tag">Docker</span>
+          <span class="stack-tag">HPA</span>
+        </div>
+        <a href="https://github.com/Apurvbajpai2531" target="_blank" class="github-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-num">02 // SAAS</div>
+        <div class="project-title">Smart Inventory Assistant</div>
+        <p class="project-desc">
+          Production-grade full-stack SaaS inventory platform on Kubernetes supporting 500+ concurrent records. Features an Ollama-powered AI assistant for natural-language queries, RBAC namespacing, Ingress controller, HPA autoscaling, Persistent Volumes, and enterprise-grade multi-tenant access.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">Node.js</span>
+          <span class="stack-tag">PostgreSQL</span>
+          <span class="stack-tag">Kubernetes</span>
+          <span class="stack-tag">Ollama</span>
+          <span class="stack-tag">RBAC</span>
+          <span class="stack-tag">HPA</span>
+          <span class="stack-tag">Ingress</span>
+        </div>
+        <a href="https://github.com/Apurvbajpai2531" target="_blank" class="github-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-num">03 // AI/ML</div>
+        <div class="project-title">Octopus Communication Decoder</div>
+        <p class="project-desc">
+          Trained a custom YOLOv8 object detection model on 2,000+ annotated images achieving 87% mAP for real-time interspecies interaction detection. Tuned across 30+ training iterations; evaluated with precision-recall curves, reducing false positives by 22%.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">Python</span>
+          <span class="stack-tag">YOLOv8</span>
+          <span class="stack-tag">Roboflow</span>
+          <span class="stack-tag">Transfer Learning</span>
+          <span class="stack-tag">87% mAP</span>
+        </div>
+        <a href="https://github.com/Apurvbajpai2531" target="_blank" class="github-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-inner">
+    <div class="section-label">Certifications</div>
+    <h2 class="section-title">Credentials &<br>education.</h2>
+
+    <div class="certs-grid">
+      <div class="cert-card">
+        <div class="cert-icon">🤖</div>
+        <div>
+          <div class="cert-name">Agentic AI for DevOps</div>
+          <div class="cert-issuer">Train With Shubham · VDZWLXLR</div>
+          <div class="cert-date">April 19, 2026</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon">☁️</div>
+        <div>
+          <div class="cert-name">AWS: Zero To Hero</div>
+          <div class="cert-issuer">Train With Shubham · IO4PQ5VP</div>
+          <div class="cert-date">April 8, 2026</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon">🎓</div>
+        <div>
+          <div class="cert-name">B.Tech — Computer Science & Engineering</div>
+          <div class="cert-issuer">Dr. Abdul Kalam Technical University, Lucknow</div>
+          <div class="cert-date">2021 – 2025 · CGPA: 7.55 / 10</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div>
+        <div class="section-label">Contact</div>
+        <div class="contact-big">Let's build<br>something <span>great.</span></div>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:apurvbjp@gmail.com" class="contact-link">
+          <div>
+            <span class="contact-link-label">Email</span>
+            apurvbjp@gmail.com
+          </div>
+        </a>
+        <a href="tel:+919305812905" class="contact-link">
+          <div>
+            <span class="contact-link-label">Phone</span>
+            +91 9305812905
+          </div>
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="contact-link">
+          <div>
+            <span class="contact-link-label">LinkedIn</span>
+            linkedin.com/in/apurvbajpai
+          </div>
+        </a>
+        <a href="https://github.com" target="_blank" class="contact-link">
+          <div>
+            <span class="contact-link-label">GitHub</span>
+            github.com/apurvbajpai
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2026 Apurv Bajpai. Built with precision.</div>
+  <div class="footer-status">
+    <div class="status-dot"></div>
+    Available for opportunities
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+    rx += (mx - rx) * 0.15;
+    ry += (my - ry) *.15;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Intersection observer for scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), entry.target.dataset.delay || 0);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.exp-item, .skill-card, .project-card, .cert-card').forEach((el, i) => {
+    el.dataset.delay = (i % 3) * 100;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
